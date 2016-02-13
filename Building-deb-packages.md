@@ -102,7 +102,7 @@ If it fails you either need to satisfy dependencies to compile it correctly, it 
 Your deb file will now be in the root of the git repo or in other words, the parent folder of your source material folder.
 
 ==Further Resources==
-There is a lot of things to know about Debian packaging and repository maintenance. Unfortunately, my understanding is only surface deep. I would recommend reading the man pages on <code>debuild</code> (creating packages) and <code>reprepro</code> (maintaining the repository). I used the following articles which may be helpful for others, although they are very practically oriented and do not actually explain the theory very well:
+There is a lot of things to know about Debian packaging and repository maintenance. Unfortunately, my understanding is only surface deep. I would recommend reading the man pages on debuild (creating packages) and reprepro (maintaining the repository). I used the following articles which may be helpful for others, although they are very practically oriented and do not actually explain the theory very well:
 * [https://www.digitalocean.com/community/tutorials/how-to-use-reprepro-for-a-secure-package-repository-on-ubuntu-14-04 How to use reprepro for a secure package repository on Ubuntu 14.04]
 * [http://www.debian-administration.org/article/286/Setting_up_your_own_APT_repository_with_upload_support Setting up you own APT repository with upload support]
 For the most thorough documentation, visit Debian itself:
