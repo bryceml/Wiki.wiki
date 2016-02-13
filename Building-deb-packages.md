@@ -100,3 +100,13 @@ It may take a long time, it takes about 40 minutes to make a deb file that is ab
 If it fails you either need to satisfy dependencies to compile it correctly, it will have some error that a dependency is not met, you can usually get these by apt-getting the package it tells you about except with a <b>-dev</b> at the end.  You also might have selected the wrong type when you began, such as "library" instead of "indep binary", if that's the case you will probably have to start over.  If you're really unlucky, you will have to mess with the rules file. [http://stackoverflow.com/questions/21142719/debuild-creates-link-instead-of-copying-binary-file#answer-21244740 A random example.]
 
 Your deb file will now be in the root of the git repo or in other words, the parent folder of your source material folder.
+
+==Further Resources==
+There is a lot of things to know about Debian packaging and repository maintenance. Unfortunately, my understanding is only surface deep. I would recommend reading the man pages on <code>debuild</code> (creating packages) and <code>reprepro</code> (maintaining the repository). I used the following articles which may be helpful for others, although they are very practically oriented and do not actually explain the theory very well:
+* [https://www.digitalocean.com/community/tutorials/how-to-use-reprepro-for-a-secure-package-repository-on-ubuntu-14-04 How to use reprepro for a secure package repository on Ubuntu 14.04]
+* [http://www.debian-administration.org/article/286/Setting_up_your_own_APT_repository_with_upload_support Setting up you own APT repository with upload support]
+For the most thorough documentation, visit Debian itself:
+* The Best One --> [https://www.debian.org/doc/manuals/maint-guide/index.en.html Debian New Maintainer's Guide]
+* [https://www.debian.org/doc/debian-policy/ Debian Policy Manual]
+
+* [http://packaging.ubuntu.com/html/packaging-new-software.html Packaging New Software]
