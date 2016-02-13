@@ -4,14 +4,13 @@
 
 Before you can run some of the things you will need to to build a package you will need to set up your defaults with:
 
-`
     $ cat >>~/.bashrc <<EOF
     DEBEMAIL="your.email.address@example.org"
     DEBFULLNAME="Firstname Lastname"
     export DEBEMAIL DEBFULLNAME
     EOF
     $ . ~/.bashrc
-`
+
 
 First download the source tarball and put it in your working folder. Then extract it into a new folder in your working folder. Rename this folder to an official name with correct version number in the format:
 
