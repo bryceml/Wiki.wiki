@@ -1,0 +1,64 @@
+<pre>
+If you run:
+
+$ sysctl -a | grep net.ipv4.conf.*.arp
+
+can you confirm your settings you previously had working are in place:
+
+net.ipv4.conf.all.arp_ignore=1
+net.ipv4.conf.all.arp_announce=2
+
+if not you can temporarily set them, and test again:
+
+$ echo 1 > /proc/sys/net/ipv4/conf/all/arp_ignore
+$ echo 2 > /proc/sys/net/ipv4/conf/all/arp_announce
+
+Do you see all MAC addresses listed if you:
+
+$ cat /proc/net/arp
+
+Can you arping any of the interfaces?`
+</pre>
+<pre>
+I have actually solved this problem and it is actually possible.
+
+The ISP does not hand out DHCP addresses instead only static, and I am limited to a single mac address being bound to a single IP(my ISP DOES filter based on mac address, bear in mind this is in a datacenter), therefore the only way for me to make it would was to have each interface handle traffic for only the IP assigned to it, instead of the normal bind two IPs and have everything go out eth0 for example.
+
+I fixed this by creating two seperate routing tables and then configuring each one seperately and adding rules which say traffic from/to this IP go to eth0 and traffic from/to other Ip go to eth1. I will post what solved my problem.
+
+My steps to solve this were:
+
+1.
+Append these two lines to /etc/iproute2/rt_tables
+200 nic1
+201 nic2
+
+and run the following commands.
+
+route add -net X.X.61.1 netmask 255.255.255.255 dev eth1
+route add -net X.X.61.1 netmask 255.255.255.255 dev eth0
+
+route add default gw X.X.61.1 dev eth0
+route add default gw X.X.61.1 dev eth1
+
+ip route add 0/0 via X.X.61.1 dev eth0 table nic1
+ip route add 0/0 via X.X.61.1 dev eth1 table nic2
+
+ip rule add from X.X.241.103 table nic1
+ip rule add to X.X.241.103 table nic1
+
+ip rule add from X.X.241.104 table nic2
+ip rule add to X.X.241.104 table nic2
+
+my fully working route -n
+
+Destination Gateway Genmask Flags Metric Ref Use Iface
+88.190.61.1 0.0.0.0 255.255.255.255 UH 0 0 0 eth1
+88.190.61.1 0.0.0.0 255.255.255.255 UH 0 0 0 eth0
+0.0.0.0 88.190.61.1 0.0.0.0 UG 0 0 0 eth1
+0.0.0.0 88.190.61.1 0.0.0.0 UG 0 0 0 eth0
+</pre>
+
+==See the following sources==
+https://www.centos.org/forums/viewtopic.php?t=8401<br>
+https://www.centos.org/forums/viewtopic.php?t=8739
