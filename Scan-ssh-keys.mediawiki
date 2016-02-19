@@ -9,5 +9,6 @@ for addr in {2..255};do ssh-keyscan -H $(host 192.168.1.$addr|awk '{print $NF}'|
 for addr in {2..255};do ssh-keyscan -H $(host 192.168.1.$addr|awk '{print $NF}'|rev|cut -c 2-|rev) >> ~/.ssh/known_hosts & done
 #Reference by ip address
 for addr in {2..255};do ssh-keyscan -H 192.168.1.$addr >> ~/.ssh/known_hosts & done
+wait
+echo done
 </pre>
-It will probably not appear to finish, but it does, just do <Ctrl>-C after about 20 seconds.
