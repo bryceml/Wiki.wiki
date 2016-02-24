@@ -1,0 +1,95 @@
+YOURHOST = volumegroup from lvscan results (/dev/volumegroup/lvmpartition)<br>
+/path/to is the path to the backup files
+
+<b>To Backup:</b><br>
+You will probably have to mount extra hard drive space to store your backup images depending on how you are backing them up.
+<pre>
+lvscan >> /path/to/lvbackup.txt
+fdisk -l >> /path/to/fdiskbackup.txt
+lvscan
+lvcreate -l100%FREE -s -n dd /dev/$YOURHOST/root
+lvscan
+dd if=/dev/$YOURHOST/dd of=/path/to/root.img
+dd if=/dev/vda1 of=/path/to/root.img
+lvremove /dev/$YOURHOST/dd
+y
+</pre>
+<b>On the new virtual machine:</b><br>
+it is ok to make the hard drive a little bigger if you want, it must be at least as big though.<br>
+you can determine the hard drive size from the fdisk report, the number of bytes reported by fdisk devided by 1024 (not 1000) for KB and so on until you find the size in GB<br>
+boot with a live cd on a new virtual machine<br>
+if necessary, mount the hard drive where you saved your backups<br>
+run fdisk-l to determine which hard drive it is<br>
+use the fdisk -l from the last server for sector numbers in creating the boot partition, use the remaining space for lvm<br>
+I would use:
+<pre>
+fdisk -l # to determine which disk to use (generally vda or sda)
+fdisk /dev/(results of above fdisk -l)
+n
+p
+1
+2048 # get numbers from fdiskbackup.txt
+499711
+a # make it bootable
+
+n
+e
+2
+  # default (use the remaining space)
+  # default
+
+n
+  # default
+  # default
+write
+</pre>
+If you do <code>fdisk -l</code>, /dev/vda1 should be the exact same size, and /dev/vda5 should either be the same size or bigger compared to the old server
+<pre>
+pvcreate /dev/vda5
+vgcreate $YOURHOST(same name as the volume group was before, look in report you created earlier) /dev/vda5
+lvcreate -L6.73GiB(same size as from the report) -n root $YOURHOST
+lvcreate -L1020.00MiB(same size as from the report) -n swap_1 $YOURHOST(same volume group as the report)
+dd if=/path/to/root.img of=/dev/$YOURHOST(same name as volume group was)/root
+dd if=/path/to/boot.img of=/dev/vda1(if that is the right disk)
+mount /dev/$YOURHOST(same volume group as the report)/root /mnt
+mount /dev/vda1 /mnt/boot
+grub-install --root-directory=/mnt /dev/vda(if that is the right disk)
+reboot
+</pre>
+
+change the mac address if necessary
+
+==Stuff I read to learn this==
+http://howtoubuntu.org/how-to-repair-restore-reinstall-grub-2-with-a-ubuntu-live-cd
+
+https://www.howtoforge.com/tutorial/repair-linux-boot-with-grub-rescue/
+
+http://ubuntuguide.org/wiki/Multiple_OS_Installation#Install_your_first_Linux_OS
+
+linux-image-4.2......-generic
+
+====How to do it if you type the the lvm volume group name wrong at first and fix it later (I don't recommend it)====
+
+Make sure the boot partition is the same size (or bigger ?) it is best to make sure all the partitions are the same size.
+
+When you copy the img, make sure it has the same name with lvm, don't make the lvm partition take up -l 100%FREE of the space because you need room for snapshots in the future.
+
+http://askubuntu.com/a/143668 to setup the mbr with grub (make sure to mount the grub partition)
+
+Boot rescue:
+<pre>
+set prefix=(hd0,1)/grub
+
+set root=(hd0,1)
+insmod lvm
+insmod normal
+normal
+</pre>
+press <code>e</code> to edit the config<br>
+edit the part about the uuid to point to the boot partition<br>
+f10 to boot<br>
+make sure /boot is mounted<br>
+you will get a rescue shell, edit the /etc/fstab to reflect changes in uuid<br>
+run <code>grub-install</code> again ?<br>
+run <code>update-grub</code><br>
+reboot, everything should work
