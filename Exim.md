@@ -1,4 +1,4 @@
-
+## Add Recieved-SPF Headers without acting on them.
 You must have spf-tools-perl installed for this to work.
 
 This goes at the end of the CHECK_RCPT_SPF acl in the acl_check_rcpt section,
